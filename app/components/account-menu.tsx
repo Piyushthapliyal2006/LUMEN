@@ -1,5 +1,6 @@
 "use client"
 import Link from "next/link"
+import { startGoogleSignIn } from "@/lib/google-sign-in-client"
 import {
   User,
   Settings,
@@ -30,9 +31,7 @@ export function AccountMenu({ isOpen, onClose, accountName = "Account", accountP
         <div className="p-2">
           {/* Menu Items */}
           <button
-            onClick={() => {
-              window.location.href = "/api/auth/google"
-            }}
+            onClick={startGoogleSignIn}
             className="w-full flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent rounded transition-colors"
           >
             <User className="h-4 w-4 shrink-0" />

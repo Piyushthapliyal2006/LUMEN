@@ -39,6 +39,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import Image from "next/image"
 import { AccountMenu } from "./account-menu"
+import { startGoogleSignIn } from "@/lib/google-sign-in-client"
 
 export type ChatMessage = { role: "user" | "assistant"; content: string }
 
@@ -700,7 +701,7 @@ export function Sidebar({ onNewChat, onLogout, historyItems = [], onSelectHistor
             <p className="mt-1 text-sm text-muted-foreground">Save and sync your searches</p>
           </div>
           <div className="space-y-2">
-            <Button onClick={() => { window.location.href = "/api/auth/google" }} className="w-full bg-foreground text-background hover:bg-foreground/90">
+            <Button onClick={startGoogleSignIn} className="w-full bg-foreground text-background hover:bg-foreground/90">
               Continue with Google
             </Button>
             <Button onClick={handleAccountAccess} variant="secondary" className="w-full">
