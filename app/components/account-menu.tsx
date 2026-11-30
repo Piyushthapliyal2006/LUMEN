@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link"
 import {
   User,
   Settings,
@@ -48,16 +49,14 @@ export function AccountMenu({ isOpen, onClose, accountName = "Account", accountP
             <span>Pro Perks</span>
           </button>
 
-          <button
-            onClick={() => {
-              onClose()
-              window.location.assign("/settings")
-            }}
+          <Link
+            href="/settings"
+            onClick={onClose}
             className="w-full flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent rounded transition-colors"
           >
             <Settings className="h-4 w-4 shrink-0" />
             <span>All settings</span>
-          </button>
+          </Link>
 
           <div className="my-2 border-t border-border" />
 

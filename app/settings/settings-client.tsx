@@ -58,12 +58,33 @@ const languageOptions: { value: AppLanguage; label: string }[] = [
   { value: "pt", label: "Português" },
 ]
 
+const demoLabels: Record<AppLanguage, {
+  accountDescription: string
+  password: string
+  passwordHint: string
+  demoOnly: string
+  emailUnavailable: string
+  notificationsDescription: string
+  guestPreview: string
+}> = {
+  en: { accountDescription: "Google sign-in details are shown for preview. Account credentials are managed by Google.", password: "Password", passwordHint: "Preview only. Password changes are not available here.", demoOnly: "Demo only", emailUnavailable: "Sign in with Google to show your email.", notificationsDescription: "Notification preferences are shown as a non-interactive demo.", guestPreview: "Preview mode — sign in with Google to see your account." },
+  es: { accountDescription: "Los datos de inicio de sesión de Google se muestran como vista previa. Google administra las credenciales.", password: "Contraseña", passwordHint: "Solo vista previa. No puedes cambiar la contraseña aquí.", demoOnly: "Solo demo", emailUnavailable: "Inicia sesión con Google para mostrar tu correo.", notificationsDescription: "Las preferencias de notificación se muestran como una demo no interactiva.", guestPreview: "Modo de vista previa — inicia sesión con Google para ver tu cuenta." },
+  fr: { accountDescription: "Les informations de connexion Google sont affichées à titre d’aperçu. Google gère les identifiants.", password: "Mot de passe", passwordHint: "Aperçu uniquement. Le mot de passe ne peut pas être modifié ici.", demoOnly: "Démo uniquement", emailUnavailable: "Connectez-vous avec Google pour afficher votre e-mail.", notificationsDescription: "Les préférences de notification sont présentées dans une démo non interactive.", guestPreview: "Mode aperçu — connectez-vous avec Google pour voir votre compte." },
+  de: { accountDescription: "Google-Anmeldedaten werden nur als Vorschau angezeigt. Google verwaltet die Zugangsdaten.", password: "Passwort", passwordHint: "Nur Vorschau. Das Passwort kann hier nicht geändert werden.", demoOnly: "Nur Demo", emailUnavailable: "Melde dich mit Google an, um deine E-Mail zu sehen.", notificationsDescription: "Benachrichtigungseinstellungen werden als nicht interaktive Demo angezeigt.", guestPreview: "Vorschaumodus — melde dich mit Google an, um dein Konto zu sehen." },
+  hi: { accountDescription: "Google साइन-इन विवरण केवल पूर्वावलोकन के लिए हैं। क्रेडेंशियल Google द्वारा प्रबंधित होते हैं।", password: "पासवर्ड", passwordHint: "केवल पूर्वावलोकन। यहां पासवर्ड नहीं बदला जा सकता।", demoOnly: "केवल डेमो", emailUnavailable: "अपना ईमेल देखने के लिए Google से साइन इन करें।", notificationsDescription: "सूचना प्राथमिकताएं केवल डेमो के रूप में दिखाई गई हैं और बदली नहीं जा सकतीं।", guestPreview: "पूर्वावलोकन मोड — अपना खाता देखने के लिए Google से साइन इन करें।" },
+  ar: { accountDescription: "تُعرض تفاصيل تسجيل الدخول إلى Google للمعاينة فقط. تدير Google بيانات الاعتماد.", password: "كلمة المرور", passwordHint: "للمعاينة فقط. لا يمكن تغيير كلمة المرور هنا.", demoOnly: "عرض تجريبي فقط", emailUnavailable: "سجّل الدخول باستخدام Google لعرض بريدك الإلكتروني.", notificationsDescription: "تُعرض تفضيلات الإشعارات كعرض تجريبي غير تفاعلي.", guestPreview: "وضع المعاينة — سجّل الدخول باستخدام Google لعرض حسابك." },
+  ja: { accountDescription: "Googleのログイン情報はプレビューとして表示されます。認証情報はGoogleが管理します。", password: "パスワード", passwordHint: "プレビューのみ。ここではパスワードを変更できません。", demoOnly: "デモのみ", emailUnavailable: "メールを表示するにはGoogleでログインしてください。", notificationsDescription: "通知設定は操作できないデモとして表示されます。", guestPreview: "プレビューモード — Googleでログインするとアカウントを確認できます。" },
+  zh: { accountDescription: "Google 登录信息仅用于预览。账户凭据由 Google 管理。", password: "密码", passwordHint: "仅供预览。此处无法更改密码。", demoOnly: "仅演示", emailUnavailable: "使用 Google 登录后即可显示邮箱。", notificationsDescription: "通知偏好仅作为不可交互的演示展示。", guestPreview: "预览模式 — 使用 Google 登录以查看你的账户。" },
+  pt: { accountDescription: "Os dados de login do Google são exibidos apenas como prévia. O Google gerencia as credenciais.", password: "Senha", passwordHint: "Apenas prévia. Não é possível alterar a senha aqui.", demoOnly: "Apenas demonstração", emailUnavailable: "Entre com o Google para exibir seu e-mail.", notificationsDescription: "As preferências de notificação são exibidas como uma demonstração não interativa.", guestPreview: "Modo de prévia — entre com o Google para ver sua conta." },
+}
+
 interface SettingsClientProps {
   initialSettings: UserSettings
   accountName: string
+  accountEmail: string
 }
 
-export function SettingsClient({ initialSettings, accountName }: SettingsClientProps) {
+export function SettingsClient({ initialSettings, accountName, accountEmail }: SettingsClientProps) {
   const router = useRouter()
   const [settings, setSettings] = useState(initialSettings)
   const [isSaving, setIsSaving] = useState(false)
@@ -132,7 +153,13 @@ export function SettingsClient({ initialSettings, accountName }: SettingsClientP
           <h1 className="font-serif text-4xl font-light tracking-tight sm:text-5xl">{copy.settings}</h1>
           <p className="mt-3 text-sm text-muted-foreground">{copy.subtitle}</p>
           <p className="mt-5 text-xs text-muted-foreground">
-            {copy.account} <span className="font-medium text-foreground">{accountName}</span>
+            {accountEmail ? (
+              <>
+                {copy.account} <span className="font-medium text-foreground">{accountName}</span>
+              </>
+            ) : (
+              <span>{demoLabels[settings.language].guestPreview}</span>
+            )}
           </p>
         </div>
 
@@ -185,32 +212,33 @@ export function SettingsClient({ initialSettings, accountName }: SettingsClientP
                 <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
                   <UserRound className="size-4 text-primary" aria-hidden="true" /> {copy.profile}
                 </CardTitle>
-                <CardDescription>{copy.profileDescription}</CardDescription>
+                <CardDescription>{demoLabels[settings.language].accountDescription}</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
+              <CardContent className="flex flex-col gap-5">
                 <Field>
-                  <FieldLabel htmlFor="contact-email">{copy.contactEmail}</FieldLabel>
+                  <FieldLabel htmlFor="google-email">{copy.contactEmail}</FieldLabel>
                   <Input
-                    id="contact-email"
+                    id="google-email"
                     type="email"
                     autoComplete="email"
-                    maxLength={254}
-                    value={settings.contactEmail}
-                    onChange={(event) => setSettings((current) => ({ ...current, contactEmail: event.target.value }))}
+                    value={accountEmail}
+                    placeholder={demoLabels[settings.language].emailUnavailable}
+                    readOnly
+                    className="bg-muted/40"
                   />
                   <FieldDescription>{copy.emailHint}</FieldDescription>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="phone-number">{copy.phone}</FieldLabel>
+                  <FieldLabel htmlFor="demo-password">{demoLabels[settings.language].password}</FieldLabel>
                   <Input
-                    id="phone-number"
-                    type="tel"
-                    autoComplete="tel"
-                    maxLength={32}
-                    value={settings.phoneNumber}
-                    onChange={(event) => setSettings((current) => ({ ...current, phoneNumber: event.target.value }))}
+                    id="demo-password"
+                    type="password"
+                    autoComplete="off"
+                    value="demo-password"
+                    readOnly
+                    className="bg-muted/40"
                   />
-                  <FieldDescription>{copy.phoneHint}</FieldDescription>
+                  <FieldDescription>{demoLabels[settings.language].passwordHint}</FieldDescription>
                 </Field>
               </CardContent>
             </Card>
@@ -244,8 +272,11 @@ export function SettingsClient({ initialSettings, accountName }: SettingsClientP
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-serif text-xl font-medium">
                   <Bell className="size-4 text-primary" aria-hidden="true" /> {copy.notifications}
+                  <span className="rounded-full border border-border px-2 py-0.5 font-sans text-[10px] font-medium text-muted-foreground">
+                    {demoLabels[settings.language].demoOnly}
+                  </span>
                 </CardTitle>
-                <CardDescription>{copy.notificationsDescription}</CardDescription>
+                <CardDescription>{demoLabels[settings.language].notificationsDescription}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between gap-5">
@@ -256,8 +287,8 @@ export function SettingsClient({ initialSettings, accountName }: SettingsClientP
                   <Switch
                     id="product-updates"
                     checked={settings.notificationsEnabled}
-                    onCheckedChange={(notificationsEnabled) => setSettings((current) => ({ ...current, notificationsEnabled }))}
-                    aria-label={copy.productUpdates}
+                    disabled
+                    aria-label={`${copy.productUpdates} — ${demoLabels[settings.language].demoOnly}`}
                   />
                 </div>
               </CardContent>

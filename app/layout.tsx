@@ -1,5 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
+import { cookies } from "next/headers"
 import { Geist, Geist_Mono, Noto_Sans_Arabic, Noto_Sans_Devanagari } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { getSignedInGoogleUserId } from "@/lib/google-session"
@@ -42,10 +43,21 @@ export default async function RootLayout({
 }>) {
   const userId = await getSignedInGoogleUserId()
   const preferences = userId ? await loadUserSettings(userId) : null
-  const language = preferences && isAppLanguage(preferences.language) ? preferences.language : "en"
+  const cookieStore = await cookies()
+  const cookieLanguage = cookieStore.get("lumen-language")?.value ?? "en"
+  const language = preferences && isAppLanguage(preferences.language)
+    ? preferences.language
+    : isAppLanguage(cookieLanguage)
+      ? cookieLanguage
+      : "en"
+  const appearance = preferences?.appearance === "dark"
+    ? "dark"
+    : !preferences && cookieStore.get("lumen-appearance")?.value === "dark"
+      ? "dark"
+      : "light"
 
   return (
-    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} className={preferences?.appearance === "dark" ? "dark" : undefined}>
+    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} className={appearance === "dark" ? "dark" : undefined}>
       <body className={`font-sans antialiased ${_arabic.variable} ${_devanagari.variable}`}>
         {children}
         <Analytics />
