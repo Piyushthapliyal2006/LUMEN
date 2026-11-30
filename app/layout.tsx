@@ -1,11 +1,16 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, Noto_Sans_Arabic, Noto_Sans_Devanagari } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { getSignedInGoogleUserId } from "@/lib/google-session"
+import { isAppLanguage } from "@/lib/settings-shared"
+import { loadUserSettings } from "@/lib/user-settings"
 import "./globals.css"
 
 const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const _arabic = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabic" })
+const _devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--font-devanagari" })
 
 export const metadata: Metadata = {
   title: "Search AI - Modern AI Search Interface",
@@ -30,14 +35,18 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const userId = await getSignedInGoogleUserId()
+  const preferences = userId ? await loadUserSettings(userId) : null
+  const language = preferences && isAppLanguage(preferences.language) ? preferences.language : "en"
+
   return (
-    <html lang="en">
-      <body className={`font-sans antialiased`}>
+    <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} className={preferences?.appearance === "dark" ? "dark" : undefined}>
+      <body className={`font-sans antialiased ${_arabic.variable} ${_devanagari.variable}`}>
         {children}
         <Analytics />
       </body>

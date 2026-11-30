@@ -26,6 +26,17 @@ export async function GET(request: Request) {
     maxAge: 600,
     path: "/",
   })
+  if (url.searchParams.get("next") === "/settings") {
+    cookieStore.set("lumen-google-return", "/settings", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+      maxAge: 600,
+      path: "/",
+    })
+  } else {
+    cookieStore.set("lumen-google-return", "", { maxAge: 0, path: "/" })
+  }
 
   const googleUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth")
   googleUrl.searchParams.set("client_id", clientId)

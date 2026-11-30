@@ -69,7 +69,6 @@ export function Sidebar({ onNewChat, onLogout, historyItems = [], onSelectHistor
   const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const [logoHovered, setLogoHovered] = useState(false)
   const [hasMounted, setHasMounted] = useState(false)
-  const [theme, setTheme] = useState<"light" | "dark">("light")
   const [logoSrc, setLogoSrc] = useState("/firelogo.png")
   const [showAuthPrompt, setShowAuthPrompt] = useState(false)
   const [email, setEmail] = useState("")
@@ -106,11 +105,6 @@ export function Sidebar({ onNewChat, onLogout, historyItems = [], onSelectHistor
   }, [])
 
   useEffect(() => {
-    const savedTheme = window.localStorage.getItem("lumen-theme")
-    const nextTheme = savedTheme === "dark" ? "dark" : "light"
-    setTheme(nextTheme)
-    document.documentElement.classList.toggle("dark", nextTheme === "dark")
-
     const savedAccount = window.localStorage.getItem("lumen-account-created")
     const authCompleted = new URLSearchParams(window.location.search).get("auth") === "success"
     const readCookie = (name: string) => {
@@ -140,11 +134,6 @@ export function Sidebar({ onNewChat, onLogout, historyItems = [], onSelectHistor
     setShowAuthPrompt(savedAccount !== "true" && !authCompleted)
   }, [])
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-    window.localStorage.setItem("lumen-theme", theme)
-  }, [theme])
-
   const handlePanelChange = (panel: string) => {
     setOpenPanel(panel)
   }
@@ -161,7 +150,8 @@ export function Sidebar({ onNewChat, onLogout, historyItems = [], onSelectHistor
     setShowAuthPrompt(false)
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => null)
     window.localStorage.removeItem("lumen-account-created")
     document.cookie = "lumen-account-name=; Max-Age=0; path=/"
     document.cookie = "lumen-account-picture=; Max-Age=0; path=/"

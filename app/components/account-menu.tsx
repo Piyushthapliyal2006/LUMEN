@@ -48,7 +48,13 @@ export function AccountMenu({ isOpen, onClose, accountName = "Account", accountP
             <span>Pro Perks</span>
           </button>
 
-          <button className="w-full flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent rounded transition-colors">
+          <button
+            onClick={() => {
+              onClose()
+              window.location.assign("/settings")
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-accent rounded transition-colors"
+          >
             <Settings className="h-4 w-4 shrink-0" />
             <span>All settings</span>
           </button>

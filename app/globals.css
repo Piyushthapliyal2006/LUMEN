@@ -162,3 +162,13 @@
     opacity: 1;
   }
 }
+
+html[lang="ar"] body,
+html[lang="ar"] .font-serif {
+  font-family: var(--font-arabic), var(--font-sans);
+}
+
+html[lang="hi"] body,
+html[lang="hi"] .font-serif {
+  font-family: var(--font-devanagari), var(--font-sans);
+}
