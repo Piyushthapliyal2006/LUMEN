@@ -60,8 +60,10 @@ export default async function RootLayout({
   return (
     <html lang={language} dir={language === "ar" ? "rtl" : "ltr"} className={appearance === "dark" ? "dark" : undefined}>
       <body className={`font-sans antialiased ${_arabic.variable} ${_devanagari.variable}`}>
-        {children}
-        <Analytics />
+        <AppPreferencesProvider initialLanguage={language} initialAppearance={appearance}>
+          {children}
+          <Analytics />
+        </AppPreferencesProvider>
       </body>
     </html>
   )

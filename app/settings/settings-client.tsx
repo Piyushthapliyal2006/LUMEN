@@ -13,7 +13,7 @@ import {
   Sun,
   UserRound,
 } from "lucide-react"
-import { saveUserSettings } from "@/app/actions/settings"
+import { useAppPreferences } from "@/components/app-preferences-provider"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -86,6 +86,7 @@ interface SettingsClientProps {
 
 export function SettingsClient({ initialSettings, accountName, accountEmail }: SettingsClientProps) {
   const router = useRouter()
+  const { updatePreferences } = useAppPreferences()
   const [settings, setSettings] = useState(initialSettings)
   const [isSaving, setIsSaving] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -104,13 +105,15 @@ export function SettingsClient({ initialSettings, accountName, accountEmail }: S
     setFeedback(null)
 
     try {
-      const result = await saveUserSettings(settings)
-      if (!result.ok) {
-        setFeedback({ type: "error", text: result.error === "invalid" ? copy.invalid : copy.failed })
+      const saved = await updatePreferences({
+        appearance: settings.appearance,
+        language: settings.language,
+      })
+      if (!saved) {
+        setFeedback({ type: "error", text: copy.failed })
         return
       }
       setFeedback({ type: "success", text: copy.saved })
-      router.refresh()
     } catch {
       setFeedback({ type: "error", text: copy.failed })
     } finally {
