@@ -1,10 +1,11 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { getGoogleAppOrigin } from "@/lib/google-oauth"
 import { createGoogleSessionToken, GOOGLE_SESSION_COOKIE } from "@/lib/google-session"
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const appOrigin = url.origin.replace("://0.0.0.0", "://localhost")
+  const appOrigin = getGoogleAppOrigin(url)
   const appUrl = (path: string) => new URL(path, appOrigin)
   const code = url.searchParams.get("code")
   const returnedState = url.searchParams.get("state")

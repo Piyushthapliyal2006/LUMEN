@@ -1,7 +1,19 @@
 import { randomBytes } from "node:crypto"
 import { cookies } from "next/headers"
+import { getGoogleAppOrigin } from "@/lib/google-oauth"
 
 export async function GET(request: Request) {
+  const url = new URL(request.url)
+  const appOrigin = getGoogleAppOrigin(url)
+
+  if (url.origin !== appOrigin) {
+    const canonicalStartUrl = new URL("/api/auth/google", appOrigin)
+    if (url.searchParams.get("next") === "/settings") {
+      canonicalStartUrl.searchParams.set("next", "/settings")
+    }
+    return Response.redirect(canonicalStartUrl)
+  }
+
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
 
@@ -14,8 +26,6 @@ export async function GET(request: Request) {
     )
   }
 
-  const url = new URL(request.url)
-  const appOrigin = url.origin.replace("://0.0.0.0", "://localhost")
   const redirectUri = `${appOrigin}/api/auth/google/callback`
   const state = randomBytes(24).toString("hex")
   const cookieStore = await cookies()
