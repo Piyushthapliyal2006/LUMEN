@@ -1,9 +1,11 @@
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { getGoogleAppOrigin } from "@/lib/google-oauth"
+import { createGoogleSessionToken, GOOGLE_SESSION_COOKIE } from "@/lib/google-session"
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
-  const appOrigin = url.origin.replace("://0.0.0.0", "://localhost")
+  const appOrigin = getGoogleAppOrigin(url)
   const appUrl = (path: string) => new URL(path, appOrigin)
   const code = url.searchParams.get("code")
   const returnedState = url.searchParams.get("state")
@@ -60,8 +62,16 @@ export async function GET(request: Request) {
     return NextResponse.redirect(appUrl("/?auth=failed"))
   }
 
-  const response = NextResponse.redirect(appUrl("/?auth=success"))
+  const returnToSettings = cookieStore.get("lumen-google-return")?.value === "/settings"
+  const response = NextResponse.redirect(returnToSettings ? appUrl("/settings") : appUrl("/?auth=success"))
   response.cookies.set("lumen-account-created", "true", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: url.protocol === "https:",
+    maxAge: 60 * 60 * 24 * 30,
+    path: "/",
+  })
+  response.cookies.set(GOOGLE_SESSION_COOKIE, createGoogleSessionToken(profile.sub), {
     httpOnly: true,
     sameSite: "lax",
     secure: url.protocol === "https:",
@@ -89,5 +99,6 @@ export async function GET(request: Request) {
     })
   }
   response.cookies.set("lumen-google-state", "", { maxAge: 0, path: "/" })
+  response.cookies.set("lumen-google-return", "", { maxAge: 0, path: "/" })
   return response
 }
